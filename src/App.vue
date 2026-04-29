@@ -174,11 +174,9 @@ const handleLayerToggle = (sourceId: string, isChecked: boolean) => {
   }
 
   // 加入圖層
-  if (isChecked && !source) {
+  if (isChecked) {
     if (targetConfig) {
-      if (!map.getSource(targetConfig.sourceId)) {
-        handleAddSource(targetConfig);
-      }
+      handleAddSource(targetConfig);
       handleAddLayer(targetConfig);
     }
   }
@@ -194,6 +192,10 @@ const handleLayerToggle = (sourceId: string, isChecked: boolean) => {
 
 // 加入 source
 const handleAddSource = (config: any) => {
+  if (map.getSource(config.sourceId)) {
+    return;
+  }
+
   const sourceOptions: any = {
     type: config.sourceType,
   };
@@ -248,11 +250,19 @@ const handleAddLayer = (config: any) => {
 
   if (config.cluster && config.clusterLayers) {
     config.clusterLayers.forEach((subLayer: any) => {
+      if (map.getLayer(subLayer.layerId)) {
+        return;
+      }
+
       const layerObj = createLayerObj(subLayer, config.sourceId, config.sourceType);
       const beforeId = getBeforeId(subLayer);
       map.addLayer(layerObj, beforeId);
     });
   } else {
+    if (map.getLayer(config.layerId)) {
+      return;
+    }
+
     const layerObj = createLayerObj(config, config.sourceId, config.sourceType, config.sourceLayer);
     const beforeId = getBeforeId(config);
     map.addLayer(layerObj, beforeId);
